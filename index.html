@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efe0">
+  <title>中國象棋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <section id="menu" class="screen">
+      <h1>中國象棋</h1>
+      <div class="panel">
+        <fieldset>
+          <legend>遊戲模式</legend>
+          <label><input type="radio" name="mode" value="ai" checked> 人機對戰</label>
+          <label><input type="radio" name="mode" value="pvp"> 單機雙人</label>
+        </fieldset>
+
+        <fieldset id="ai-options">
+          <legend>電腦難度</legend>
+          <label><input type="radio" name="level" value="easy"> 初級</label>
+          <label><input type="radio" name="level" value="medium" checked> 中級</label>
+          <label><input type="radio" name="level" value="hard"> 高級</label>
+        </fieldset>
+
+        <fieldset id="side-options">
+          <legend>執子</legend>
+          <label><input type="radio" name="side" value="r" checked> 紅方（先手）</label>
+          <label><input type="radio" name="side" value="b"> 黑方（後手）</label>
+        </fieldset>
+
+        <fieldset id="pvp-options" hidden>
+          <legend>雙人選項</legend>
+          <label><input type="checkbox" id="flip-pvp" checked> 輪到黑方時翻轉棋盤</label>
+        </fieldset>
+
+        <button id="start-btn" class="primary">開始對局</button>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <header class="game-bar">
+        <button id="back-btn">返回選單</button>
+        <span id="status"></span>
+        <button id="restart-btn">重新開始</button>
+      </header>
+      <div class="game-body">
+        <div class="board-wrap">
+          <canvas id="board"></canvas>
+        </div>
+        <aside class="record">
+          <h2>棋譜</h2>
+          <ol id="moves"></ol>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
