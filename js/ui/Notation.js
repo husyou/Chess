@@ -16,15 +16,6 @@ const RED_ONLY = new Set(['帥', '仕', '相', '兵']);
 const BLACK_ONLY = new Set(['將', '士', '象', '卒']);
 // 共用棋子（馬、車、炮）需兩方都嘗試
 
-/** 中文數字轉阿拉伯數字（1-9）*/
-function numeralToDigit(str) {
-  for (let i = 1; i <= 9; i++) {
-    if (str === CHINESE_NUMERALS[i]) return i;
-  }
-  const d = parseInt(str, 10);
-  return isNaN(d) ? null : d;
-}
-
 /** 記譜标准化：把中文數字統一轉成阿拉伯數字以便比較 */
 function normalizeNotation(notation) {
   let s = notation.trim();
@@ -63,8 +54,8 @@ export function toXiangqiNotation(record) {
  * @returns {{from:{x,y}, to:{x,y}}|null}
  */
 export function findMoveByNotation(board, notation) {
-  const target = normalizeNotation(notation);
-  if (!target) return null;
+  const normTarget = normalizeNotation(notation);
+  if (!normTarget) return null;
 
   // 1. 判定方色
   const firstChar = notation.trim()[0];
@@ -72,8 +63,6 @@ export function findMoveByNotation(board, notation) {
   if (RED_ONLY.has(firstChar)) sides = [SIDE.RED];
   else if (BLACK_ONLY.has(firstChar)) sides = [SIDE.BLACK];
   else sides = [SIDE.RED, SIDE.BLACK]; // 共用棋子，兩方都試
-
-  const normTarget = normalizeNotation(notation);
 
   for (const side of sides) {
     const legal = Rules.getLegalMoves(board, side);

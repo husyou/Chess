@@ -81,6 +81,8 @@ export class GameManager {
   /** 點擊棋盤格子 (x,y) */
   handleCellClick(x, y) {
     if (this.aiThinking || this.board.winner) return;
+    // 單人模式：輪到 AI 時（含等待 AI 思考的空檔）禁止玩家操作
+    if (this.mode === 'single' && this.board.turn === this.aiSide) return;
     if (x < 0 || x > 8 || y < 0 || y > 9) return;
 
     const clicked = this.board.getPiece(y, x);

@@ -13,6 +13,13 @@ export class GameStatus {
    * @returns {{over:boolean, result:string|null, winner:string|null}}
    */
   static evaluate(board) {
+    // 若任一將軍已被吃掉 => 遊戲立即結束
+    const rg = board.findGeneral('red');
+    const bg = board.findGeneral('black');
+    if (!rg || !bg) {
+      const winner = !rg ? SIDE.BLACK : SIDE.RED;
+      return { over: true, result: 'checkmate', winner };
+    }
     if (board.winner) {
       return { over: true, result: 'checkmate', winner: board.winner };
     }

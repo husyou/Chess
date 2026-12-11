@@ -88,12 +88,7 @@ export class MoveGenerator {
 
   static horseMoves(board, piece) {
     const moves = [];
-    // 八個方向：先走一步（判斷蹚馬腳）再跳日字
-    const steps = [
-      [0, -1, 1, 0], [0, 1, 1, 0], [-1, 0, 0, -1], [1, 0, 0, 1],
-      [0, -1, -1, 0], [0, 1, -1, 0], [-1, 0, 0, -1], [1, 0, 0, 1],
-    ];
-    // 簡化：直接列 8 個落點與對應馬腳格
+    // 八個落點與對應「馬腳」格（先檢查馬腳是否被堵，再跳日字）
     const jumps = [
       { fx: 0, fy: -1, tx: 1, ty: -2 }, { fx: 0, fy: -1, tx: -1, ty: -2 },
       { fx: 0, fy: 1, tx: 1, ty: 2 }, { fx: 0, fy: 1, tx: -1, ty: 2 },

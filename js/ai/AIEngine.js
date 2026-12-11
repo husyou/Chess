@@ -7,7 +7,6 @@
 // ============================================================
 import { SIDE, PIECE_VALUE } from '../constants.js';
 import { Rules } from '../core/Rules.js';
-import { MoveGenerator } from '../core/MoveGenerator.js';
 import { evaluate } from './Evaluation.js';
 
 const DIFFICULTY = {
@@ -54,8 +53,8 @@ export class AIEngine {
 
     for (const m of legal) {
       const snap = board.clone();
-      snap.applyMoveRaw(m);
-      const score = this.minimax(snap, this.depth - 1, -Infinity, Infinity, !wantMaximize);
+      snap.applyMoveRaw(m);   // 翻轉回合為對手
+      const score = this.minimax(snap, this.depth - 1, -Infinity, Infinity);
       scored.push({ move: m, score });
       if (wantMaximize) {
         if (score > bestScore) { bestScore = score; bestMove = m; }
@@ -77,9 +76,10 @@ export class AIEngine {
   }
 
   /**
-   * Alpha-Beta 搜尋。maximizeRed=true 時為紅方決策（欲最大化分數）。
+   * Alpha-Beta 搜尋。分數一律為「紅方優勢」（正=紅佳、負=黑佳），
+   * 因此回合屬紅方時取最大、屬黑方時取最小，與根節點無關。
    */
-  minimax(board, depth, alpha, beta, maximizeRed) {
+  minimax(board, depth, alpha, beta) {
     // 終止：某一方將軍已消失（被殺）或深度耗盡
     const redGen = board.findGeneral('red');
     const blackGen = board.findGeneral('black');
@@ -91,12 +91,9 @@ export class AIEngine {
     }
 
     const side = board.turn;
-    const maximize = side === SIDE.RED;
-    const wantMaximizeThisNode = maximize === maximizeRed;
 
-    // 取子優先排序，提升剪枝效率
-    const moves = MoveGenerator.getAllRawMoves(board, side)
-      .filter((m) => this.isLegal(board, m))
+    // 合法走法（含自將/飛將過濾），並依取子優先排序以提升剪枝效率
+    const moves = Rules.getLegalMoves(board, side)
       .sort((a, b) => {
         const va = board.getPiece(a.to.y, a.to.x);
         const vb = board.getPiece(b.to.y, b.to.x);
@@ -110,12 +107,12 @@ export class AIEngine {
         : 0;
     }
 
-    if (wantMaximizeThisNode) {
+    if (side === SIDE.RED) {
       let best = -Infinity;
       for (const m of moves) {
         const snap = board.clone();
         snap.applyMoveRaw(m);
-        const v = this.minimax(snap, depth - 1, alpha, beta, maximizeRed);
+        const v = this.minimax(snap, depth - 1, alpha, beta);
         if (v > best) best = v;
         if (best > alpha) alpha = best;
         if (beta <= alpha) break;
@@ -126,23 +123,12 @@ export class AIEngine {
       for (const m of moves) {
         const snap = board.clone();
         snap.applyMoveRaw(m);
-        const v = this.minimax(snap, depth - 1, alpha, beta, maximizeRed);
+        const v = this.minimax(snap, depth - 1, alpha, beta);
         if (v < best) best = v;
         if (best < beta) beta = best;
         if (beta <= alpha) break;
       }
       return best;
     }
-  }
-
-  /** 局部合法性檢查（避免搜尋進入自將/對面狀態）*/
-  isLegal(board, move) {
-    const piece = board.getPiece(move.from.y, move.from.x);
-    if (!piece) return false;
-    const snap = board.clone();
-    snap.applyMoveRaw(move);
-    if (Rules.isInCheck(snap, piece.side)) return false;
-    if (Rules.generalsFaceEachOther(snap)) return false;
-    return true;
   }
 }

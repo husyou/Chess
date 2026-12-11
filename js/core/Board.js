@@ -36,9 +36,14 @@ export class Board {
     this.moveCount = 0;
   }
 
-  /** 重置為初始狀態 */
+  /** 重置為初始狀態（原地重建 grid，保留陣列引用供 renderer 使用）*/
   reset() {
-    this.grid = buildInitialGrid();
+    const g = buildInitialGrid();
+    for (let y = 0; y < BOARD_HEIGHT; y++) {
+      for (let x = 0; x < BOARD_WIDTH; x++) {
+        this.grid[y][x] = g[y][x];
+      }
+    }
     this.turn = SIDE.RED;
     this.history = [];
     this.winner = null;
@@ -68,10 +73,11 @@ export class Board {
   /* ---------------- 落子 / 悔棋 ---------------- */
 
   /**
-   * 執行一次走棋（僅移動棋子與吃子，不更新 history/turn）
+   * 執行一次走棋（僅移動棋子與吃子，不更新 history）
+   * 預設翻轉回合；makeMove 自行管理回合，故傳入 false。
    * 供 AI 搜尋使用。回傳被吃掉的棋子。
    */
-  applyMoveRaw(move) {
+  applyMoveRaw(move, flipTurn = true) {
     const { from, to } = move;
     const piece = this.grid[from.y][from.x];
     if (!piece) return null;
@@ -80,6 +86,9 @@ export class Board {
     piece.x = to.x;
     piece.y = to.y;
     this.grid[from.y][from.x] = null;
+    if (flipTurn) {
+      this.turn = this.turn === SIDE.RED ? SIDE.BLACK : SIDE.RED;
+    }
     return captured;
   }
 
@@ -88,7 +97,7 @@ export class Board {
    * @param {number} x2,y2 目的地
    */
   makeMove(piece, fromX, fromY, toX, toY) {
-    const captured = this.applyMoveRaw({ from: { x: fromX, y: fromY }, to: { x: toX, y: toY } });
+    const captured = this.applyMoveRaw({ from: { x: fromX, y: fromY }, to: { x: toX, y: toY } }, false);
     const record = {
       pieceType: piece.type,
       pieceSide: piece.side,
@@ -117,8 +126,8 @@ export class Board {
     } else {
       this.grid[m.to.y][m.to.x] = null;
     }
-    // 還原回合
-    this.turn = m.pieceSide === SIDE.RED ? SIDE.BLACK : SIDE.RED;
+    // 還原回合：回到「該棋子移動之前」的回合（即移動方自己）
+    this.turn = m.pieceSide;
     return m;
   }
 
