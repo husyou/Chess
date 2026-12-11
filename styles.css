@@ -1,0 +1,231 @@
+/* ============================================================
+   中國象棋 — 樣式表
+   配色以木質棋盤為主題，響應式左右佈局（手機改為上下排列）
+   ============================================================ */
+:root {
+  --bg: #2b2118;
+  --panel: #3a2e22;
+  --panel-2: #453829;
+  --text: #f3e9d6;
+  --muted: #c7b295;
+  --accent: #d99a2b;
+  --red: #c0122b;
+  --black: #1c1c1c;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Noto Serif TC", "Songti SC", "Georgia", serif;
+  background: radial-gradient(circle at 50% 0%, #3a2e22, var(--bg));
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---------------- 頂部 ---------------- */
+.app-header {
+  text-align: center;
+  padding: 18px 12px 8px;
+}
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 44px);
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+/* ---------------- 佈局 ---------------- */
+.layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 12px auto;
+  padding: 0 16px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.board-panel {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+#board {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.ai-indicator {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--accent);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+/* ---------------- 右側面板 ---------------- */
+.side-panel {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.control-group { margin-bottom: 16px; }
+.control-group h2 {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 8px;
+  letter-spacing: 0.15em;
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+
+.radio {
+  display: block;
+  margin: 6px 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+.radio input { margin-right: 8px; accent-color: var(--accent); }
+
+select, .btn {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #5a4a35;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+}
+select:focus, .btn:focus { outline: 2px solid var(--accent); }
+
+.buttons { display: grid; gap: 8px; }
+.btn {
+  background: var(--panel-2);
+  transition: transform 0.08s ease, background 0.2s ease;
+}
+.btn:hover { background: #514130; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary {
+  background: var(--accent);
+  color: #2b2118;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.btn.primary:hover { background: #eaa93c; }
+
+.status {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+.status.over {
+  background: linear-gradient(90deg, var(--red), #e06a5f);
+  color: #fff;
+}
+
+/* ---------------- 棋譜列表 ---------------- */
+.move-list {
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 14px;
+}
+.move-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 4px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+.move-row:last-child { border-bottom: none; }
+.move-num { color: var(--muted); text-align: center; }
+.move-cell { padding: 2px 4px; border-radius: 4px; }
+.move-red { color: #ff8a8a; }
+.move-black { color: #dcdcdc; }
+.empty-hint { color: var(--muted); text-align: center; padding: 12px; }
+
+/* ---------------- 勝負彈窗 ---------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.modal-content {
+  background: var(--panel);
+  padding: 28px 36px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--accent);
+}
+.modal-content h3 {
+  margin: 0 0 18px;
+  font-size: 26px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+/* ---------------- 底部 ---------------- */
+.app-footer {
+  text-align: center;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+/* ---------------- 手機響應式 ---------------- */
+@media (max-width: 780px) {
+  .layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .side-panel {
+    width: 100%;
+    order: 2;
+  }
+  #board { width: 100%; }
+}

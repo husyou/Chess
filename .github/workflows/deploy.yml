@@ -1,0 +1,34 @@
+# ============================================================
+# 自動部署至 GitHub Pages（靜態檔案，無需 Node/build）
+# 每次 push 到 main 即把原始碼作為 Pages 站点釋出。
+# 部署後於 Settings → Pages 確認 Site source 設為 "GitHub Actions"。
+# ============================================================
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - uses: actions/deploy-pages@v4
+        id: deployment

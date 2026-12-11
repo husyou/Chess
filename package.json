@@ -1,0 +1,16 @@
+{
+  "name": "xiangqi-web",
+  "version": "1.0.0",
+  "description": "中國象棋網頁遊戲（純前端 · 可部署至 GitHub Pages）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["xiangqi", "chinese-chess", "game", "github-pages", "canvas"],
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

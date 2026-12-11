@@ -1,65 +1,84 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5efe0">
-  <title>中國象棋</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>中國象棋 · Xiangqi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- 字型（失敗不影響，有回退 serif）-->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <main>
-    <section id="menu" class="screen">
-      <h1>中國象棋</h1>
-      <div class="panel">
-        <fieldset>
-          <legend>遊戲模式</legend>
-          <label><input type="radio" name="mode" value="ai" checked> 人機對戰</label>
-          <label><input type="radio" name="mode" value="pvp"> 單機雙人</label>
-        </fieldset>
+  <header class="app-header">
+    <h1>中國象棋</h1>
+    <p class="subtitle">Xiangqi · GitHub Pages</p>
+  </header>
 
-        <fieldset id="ai-options">
-          <legend>電腦難度</legend>
-          <label><input type="radio" name="level" value="easy"> 初級</label>
-          <label><input type="radio" name="level" value="medium" checked> 中級</label>
-          <label><input type="radio" name="level" value="hard"> 高級</label>
-        </fieldset>
-
-        <fieldset id="side-options">
-          <legend>執子</legend>
-          <label><input type="radio" name="side" value="r" checked> 紅方（先手）</label>
-          <label><input type="radio" name="side" value="b"> 黑方（後手）</label>
-        </fieldset>
-
-        <fieldset id="pvp-options" hidden>
-          <legend>雙人選項</legend>
-          <label><input type="checkbox" id="flip-pvp" checked> 輪到黑方時翻轉棋盤</label>
-        </fieldset>
-
-        <button id="start-btn" class="primary">開始對局</button>
-      </div>
+  <main class="layout">
+    <!-- 左：棋盤 -->
+    <section class="board-panel" id="board-container">
+      <div id="ai-indicator" class="ai-indicator" style="display:none;">🤖 AI 思考中…</div>
+      <canvas id="board"></canvas>
     </section>
 
-    <section id="game" class="screen">
-      <header class="game-bar">
-        <button id="back-btn">返回選單</button>
-        <span id="status"></span>
-        <button id="restart-btn">重新開始</button>
-      </header>
-      <div class="game-body">
-        <div class="board-wrap">
-          <canvas id="board"></canvas>
-        </div>
-        <aside class="record">
-          <h2>棋譜</h2>
-          <ol id="moves"></ol>
-        </aside>
+    <!-- 右：控制面板 -->
+    <aside class="side-panel">
+      <div class="control-group">
+        <h2>遊戲模式</h2>
+        <label class="radio"><input type="radio" name="mode" id="mode-single" checked /> 單人對戰（vs AI）</label>
+        <label class="radio"><input type="radio" name="mode" id="mode-double" /> 單機雙人對戰</label>
       </div>
-    </section>
+
+      <div class="control-group">
+        <h2>AI 難度</h2>
+        <select id="difficulty">
+          <option value="easy">簡單</option>
+          <option value="medium" selected>普通</option>
+          <option value="hard">困難</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="color-group">
+        <h2>我方方色</h2>
+        <select id="player-color">
+          <option value="red">紅方（先手）</option>
+          <option value="black">黑方（後手）</option>
+        </select>
+      </div>
+
+      <div class="control-group buttons">
+        <button id="btn-new-game" class="btn primary">🔄 新遊戲</button>
+        <button id="btn-undo" class="btn">↩ 悔棋</button>
+        <button id="btn-sound" class="btn">🔊 音效開</button>
+        <button id="btn-export" class="btn">💾 導出棋譜</button>
+        <button id="btn-import" class="btn">📥 導入棋譜</button>
+      </div>
+
+      <div class="control-group">
+        <h2>局況</h2>
+        <p id="status" class="status">紅方回合</p>
+      </div>
+
+      <div class="control-group">
+        <h2>棋譜</h2>
+        <div id="move-list" class="move-list"></div>
+      </div>
+    </aside>
   </main>
 
-  <script src="js/rules.js"></script>
-  <script src="js/ai.js"></script>
-  <script src="js/ui.js"></script>
+  <!-- 勝負彈窗 -->
+  <div id="result-modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h3 id="result-text">遊戲結束</h3>
+      <button id="btn-close-result" class="btn primary">再來一局</button>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span>純前端 · 零後端 · 可部署至 GitHub Pages</span>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
