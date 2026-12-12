@@ -120,9 +120,11 @@ const Rules = (() => {
     if (at(r - fwd(by), c, 'p')) return true;
     if (crossed(by, r) && (at(r, c - 1, 'p') || at(r, c + 1, 'p'))) return true;
     for (const [dr, dc] of HORSE) {
-      if (!at(r + dr, c + dc, 'h')) continue;
-      const lr = Math.abs(dr) === 2 ? r + Math.sign(dr) : r;
-      const lc = Math.abs(dc) === 2 ? c + Math.sign(dc) : c;
+      const hr = r + dr;
+      const hc = c + dc;
+      if (!at(hr, hc, 'h')) continue;
+      const lr = hr - (Math.abs(dr) === 2 ? Math.sign(dr) : 0);
+      const lc = hc - (Math.abs(dc) === 2 ? Math.sign(dc) : 0);
       if (!b[lr][lc]) return true;
     }
     for (const [dr, dc] of DIAG) {
